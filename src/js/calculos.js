@@ -12,7 +12,7 @@
  */
 function comprobarQueHayPasos(receta) {
   if (receta.pasos.length === 0) {
-    throw new Error("Añade una receta para preparar el café.");
+    throw new Error("Añade una receta para preparar el café");
   }
 }
 
@@ -74,4 +74,43 @@ export function calcularVertidos(receta) {
  */
 export function calcularTiempoTotal(receta) {
   return obtenerUltimoPaso(receta).tiempoHasta;
+}
+
+/**
+ * Devuelve una receta nueva escalada a otra dosis de café.
+ * El agua y los tiempos se multiplican por el mismo factor y se redondean
+ * a números enteros. Los tiempos, además, siempre aumentan al menos 1 s
+ * de un paso al siguiente. La receta original no se modifica.
+ * Escalar siempre desde la receta original, nunca desde una ya escalada.
+ * @param {object} receta - Receta original.
+ * @param {number} dosisNueva - Gramos de café, como número (no como texto).
+ * @returns {object} Receta escalada.
+ */
+export function escalarReceta(receta, dosisNueva) {
+  if (!Number.isFinite(dosisNueva) || dosisNueva <= 0) {
+    throw new Error("La dosis nueva debe ser un número mayor que 0");
+  }
+  if (!(receta.dosis > 0)) {
+    throw new Error("La dosis de la receta debe ser mayor que 0");
+  }
+  comprobarQueHayPasos(receta);
+
+  const factor = dosisNueva / receta.dosis;
+  let tiempoAnterior = 0;
+
+  const pasos = receta.pasos.map((paso) => {
+    const tiempoHasta = Math.max(
+      Math.round(paso.tiempoHasta * factor),
+      tiempoAnterior + 1
+    );
+    tiempoAnterior = tiempoHasta;
+
+    return {
+      ...paso,
+      aguaHasta: Math.round(paso.aguaHasta * factor),
+      tiempoHasta,
+    };
+  });
+
+  return { ...receta, dosis: dosisNueva, pasos };
 }

@@ -13,7 +13,7 @@
 - [x] 2.1 Datos de ejemplo: el Kenya Mukurweini como objeto
 - [x] 2.2 `calculos.js`: agua total y ratio
 - [x] 2.3 `calculos.js`: gramos por vertido y tiempo total
-- [ ] 2.4 `calculos.js`: escalar la receta según la dosis
+- [x] 2.4 `calculos.js`: escalar la receta según la dosis
 - [ ] 2.5 Tests con `node --test` usando la receta del Kenya
 
 ### Día 3: la receta en pantalla
