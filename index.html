@@ -62,11 +62,13 @@
                 </button>
             </div>
 
+            <p id="error-dosis" class="mensaje-error" aria-live="polite"></p>
+            
             <dl class="datos">
                 <div>
                     <dt><label for="receta-dosis">Café</label></dt>
                     <dd>
-                        <input id="receta-dosis" type="number" value="18" min="1" step="0.1" inputmode="decimal">
+                        <input id="receta-dosis" type="number" value="18" min="1" step="0.1" inputmode="decimal" aria-describedby="error-dosis">
                         <span>g</span>
                     </dd>
                 </div>

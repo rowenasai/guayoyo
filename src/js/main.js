@@ -9,6 +9,7 @@ import {
   escalarReceta,
 } from "./calculos.js";
 import { formatearGramos, formatearTiempo } from "./formato.js";
+import { validarDosis, DOSIS_MINIMA, DOSIS_MAXIMA } from "./validaciones.js";
 
 
 /* --- Elementos de la pantalla -------------------------------------------- */
@@ -28,7 +29,9 @@ const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
   pasoMetaAgua: obtener("paso-meta-agua"),
+  botonIniciar: obtener("boton-iniciar"),
   dosis: obtener("receta-dosis"),
+  errorDosis: obtener("error-dosis"),
   molienda: obtener("receta-molienda"),
   agua: obtener("receta-agua"),
   temperatura: obtener("receta-temperatura"),
@@ -40,7 +43,8 @@ const pantalla = {
 
 const estado = {
   cafe: null,          // café elegido, con su receta original (no se modifica)
-  recetaActiva: null,  // receta de hoy: la original o una escalada
+  recetaActiva: null,  // receta de hoy: la original o una escalada.
+                       // Es null mientras la dosis no sea válida.
 };
 
 
@@ -78,6 +82,20 @@ function mostrarReceta(receta) {
 }
 
 /**
+ * Muestra u oculta el aviso de error de la dosis.
+ * @param {string|null} mensaje - El motivo del error, o null si no hay error.
+ */
+function mostrarErrorDosis(mensaje) {
+  pantalla.errorDosis.textContent = mensaje ?? "";
+
+  if (mensaje === null) {
+    pantalla.dosis.removeAttribute("aria-invalid");
+  } else {
+    pantalla.dosis.setAttribute("aria-invalid", "true");
+  }
+}
+
+/**
  * Muestra un café completo: título, dosis inicial y receta.
  * @param {object} cafe
  */
@@ -88,6 +106,8 @@ function mostrarCafe(cafe) {
   pantalla.cafeNombre.textContent = cafe.nombre;
   pantalla.cafeProductor.textContent = cafe.productor ?? "";
   pantalla.dosis.value = cafe.receta.dosis;
+  mostrarErrorDosis(null);
+  pantalla.botonIniciar.disabled = false;
   mostrarReceta(estado.recetaActiva);
 }
 
@@ -95,35 +115,38 @@ function mostrarCafe(cafe) {
 /* --- Interacción: dosis de hoy -------------------------------------------- */
 
 /**
- * Lee la dosis del campo.
- * @returns {number|null} La dosis, o null si el campo está vacío o no es válido.
- */
-function leerDosis() {
-  const dosis = pantalla.dosis.valueAsNumber;
-  return Number.isFinite(dosis) && dosis > 0 ? dosis : null;
-}
-
-/**
  * Recalcula la receta de hoy cuando cambia la dosis.
  * Escala siempre desde la receta original del café.
+ * Si la dosis no es válida, avisa y no deja iniciar la preparación.
  */
 function alCambiarDosis() {
-  const dosis = leerDosis();
-  if (dosis === null) {
-    return;   // el aviso al usuario se añade en la tarea 3.3
+  const dosis = pantalla.dosis.valueAsNumber;
+  const error = validarDosis(dosis);
+
+  mostrarErrorDosis(error);
+
+  if (error !== null) {
+    estado.recetaActiva = null;
+    pantalla.agua.textContent = "-";
+    pantalla.tiempo.textContent = "-";
+    pantalla.botonIniciar.disabled = true;
+    return;
   }
 
   estado.recetaActiva = escalarReceta(estado.cafe.receta, dosis);
   mostrarReceta(estado.recetaActiva);
+  pantalla.botonIniciar.disabled = false;
 }
 
 
 /* --- Arranque --------------------------------------------------------------- */
 
 function iniciar() {
+  pantalla.dosis.min = DOSIS_MINIMA;   // los límites salen de validaciones.js
+  pantalla.dosis.max = DOSIS_MAXIMA;
   pantalla.pasoMetaAgua.textContent = "";   // vacío hasta que empiece la preparación
-  mostrarCafe(cafesEjemplo[0]);
 
+  mostrarCafe(cafesEjemplo[0]);
   pantalla.dosis.addEventListener("input", alCambiarDosis);
 }
 

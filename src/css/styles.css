@@ -40,6 +40,7 @@
   --color-linea: #cac4d0;           /* separadores */
   --color-acento: #6750a4;          /* foco y elementos editables */
   --color-hover: #f3edf7;           /* fondo al pasar sobre un botón */
+  --color-error: #b3261e;
 
   /* Tipografía */
   --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -262,8 +263,17 @@ button svg {
   height: 2rem;
 }
 
+/* --- 5.7 Mensaje de error ------------------------------------------------
+   El elemento existe siempre y reserva su alto, para que la pantalla
+   no salte cuando aparece o desaparece el mensaje. */
+.mensaje-error {
+  min-height: 1.5em;
+  font-size: var(--texto-s);
+  font-weight: 600;
+  color: var(--color-error);
+}
 
-/* --- 5.7 Lista de datos (receta, y más adelante descripción del café) ------
+/* --- 5.8 Lista de datos (receta, y más adelante descripción del café) ------
    Estructura: dl > div > dt (etiqueta) + dd (valor).
    Cada fila: etiqueta a la izquierda, valor a la derecha, línea debajo. */
 .datos > div {
@@ -310,6 +320,12 @@ button svg {
   border-bottom-color: transparent;
 }
 
+/* Campo con error: subrayado continuo y en el color de error,
+   para que no dependa solo del color */
+.datos input[aria-invalid="true"] {
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-error);
+}
 
 /* ==========================================================================
    6. ACCESIBILIDAD
