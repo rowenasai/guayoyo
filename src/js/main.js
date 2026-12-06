@@ -3,7 +3,11 @@
    ========================================================================== */
 
 import { cafesEjemplo } from "./datos-ejemplo.js";
-import { calcularAguaTotal, calcularTiempoTotal } from "./calculos.js";
+import {
+  calcularAguaTotal,
+  calcularTiempoTotal,
+  escalarReceta,
+} from "./calculos.js";
 import { formatearGramos, formatearTiempo } from "./formato.js";
 
 
@@ -29,6 +33,14 @@ const pantalla = {
   agua: obtener("receta-agua"),
   temperatura: obtener("receta-temperatura"),
   tiempo: obtener("receta-tiempo"),
+};
+
+
+/* --- Estado -------------------------------------------------------------- */
+
+const estado = {
+  cafe: null,          // café elegido, con su receta original (no se modifica)
+  recetaActiva: null,  // receta de hoy: la original o una escalada
 };
 
 
@@ -70,20 +82,49 @@ function mostrarReceta(receta) {
  * @param {object} cafe
  */
 function mostrarCafe(cafe) {
+  estado.cafe = cafe;
+  estado.recetaActiva = cafe.receta;
+
   pantalla.cafeNombre.textContent = cafe.nombre;
   pantalla.cafeProductor.textContent = cafe.productor ?? "";
   pantalla.dosis.value = cafe.receta.dosis;
-  mostrarReceta(cafe.receta);
+  mostrarReceta(estado.recetaActiva);
+}
+
+
+/* --- Interacción: dosis de hoy -------------------------------------------- */
+
+/**
+ * Lee la dosis del campo.
+ * @returns {number|null} La dosis, o null si el campo está vacío o no es válido.
+ */
+function leerDosis() {
+  const dosis = pantalla.dosis.valueAsNumber;
+  return Number.isFinite(dosis) && dosis > 0 ? dosis : null;
+}
+
+/**
+ * Recalcula la receta de hoy cuando cambia la dosis.
+ * Escala siempre desde la receta original del café.
+ */
+function alCambiarDosis() {
+  const dosis = leerDosis();
+  if (dosis === null) {
+    return;   // el aviso al usuario se añade en la tarea 3.3
+  }
+
+  estado.recetaActiva = escalarReceta(estado.cafe.receta, dosis);
+  mostrarReceta(estado.recetaActiva);
 }
 
 
 /* --- Arranque --------------------------------------------------------------- */
 
 function iniciar() {
-  const cafe = cafesEjemplo[0];
-
   pantalla.pasoMetaAgua.textContent = "";   // vacío hasta que empiece la preparación
-  mostrarCafe(cafe);
+  mostrarCafe(cafesEjemplo[0]);
+
+  pantalla.dosis.addEventListener("input", alCambiarDosis);
 }
 
 iniciar();
