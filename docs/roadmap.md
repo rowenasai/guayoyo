@@ -17,7 +17,7 @@
 - [x] 2.5 Tests con `node --test` usando la receta del Kenya
 
 ### Día 3: la receta en pantalla
-- [ ] 3.1 Mostrar la receta en pantalla a partir de los datos
+- [x] 3.1 Mostrar la receta en pantalla a partir de los datos
 - [ ] 3.2 Campo "dosis de hoy" conectado al cálculo
 - [ ] 3.3 Validar la dosis (vacía, 0, negativa)
 - [ ] 3.4 Función para formatear tiempo (`150` → `2:30`)
