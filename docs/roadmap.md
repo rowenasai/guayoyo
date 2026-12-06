@@ -14,7 +14,7 @@
 - [x] 2.2 `calculos.js`: agua total y ratio
 - [x] 2.3 `calculos.js`: gramos por vertido y tiempo total
 - [x] 2.4 `calculos.js`: escalar la receta según la dosis
-- [ ] 2.5 Tests con `node --test` usando la receta del Kenya
+- [x] 2.5 Tests con `node --test` usando la receta del Kenya
 
 ### Día 3: la receta en pantalla
 - [ ] 3.1 Mostrar la receta en pantalla a partir de los datos

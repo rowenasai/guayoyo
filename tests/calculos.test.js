@@ -1,0 +1,185 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  calcularAguaTotal,
+  calcularRatio,
+  calcularVertidos,
+  calcularTiempoTotal,
+  escalarReceta,
+} from "../src/js/calculos.js";
+
+
+/* --- Utilidades de los tests --------------------------------------------- */
+
+/**
+ * Devuelve una receta nueva cada vez, para que los tests sean independientes.
+ */
+function crearReceta() {
+  return {
+    dosis: 18,
+    temperatura: 88,
+    molienda: "media fina",
+    pasos: [
+      { nombre: "Bloom", aguaHasta: 50, tiempoHasta: 30, instruccion: "Vierte generando turbulencia" },
+      { nombre: "Primer vertido", aguaHasta: 150, tiempoHasta: 75, instruccion: "Vierte en círculos" },
+      { nombre: "Segundo vertido", aguaHasta: 300, tiempoHasta: 150, instruccion: "Vierte lentamente" },
+    ],
+  };
+}
+
+/**
+ * Comprueba que dos decimales son iguales con una pequeña tolerancia.
+ */
+function casiIgual(real, esperado, tolerancia = 1e-9) {
+  assert.ok(
+    Math.abs(real - esperado) < tolerancia,
+    `Esperado ${esperado}, recibido ${real}`
+  );
+}
+
+
+/* --- calcularAguaTotal --------------------------------------------------- */
+
+describe("calcularAguaTotal", () => {
+  it("devuelve el agua acumulada del último paso", () => {
+    assert.equal(calcularAguaTotal(crearReceta()), 300);
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => calcularAguaTotal(receta), /Añade una receta para preparar el café/);
+  });
+});
+
+
+/* --- calcularRatio ------------------------------------------------------- */
+
+describe("calcularRatio", () => {
+  it("divide el agua total entre la dosis", () => {
+    casiIgual(calcularRatio(crearReceta()), 300 / 18);
+  });
+
+  it("da un ratio exacto con números redondos", () => {
+    const receta = { ...crearReceta(), dosis: 20 };
+    assert.equal(calcularRatio(receta), 15);
+  });
+
+  it("falla si la dosis no es mayor que 0", () => {
+    for (const dosis of [0, -5, undefined]) {
+      const receta = { ...crearReceta(), dosis };
+      assert.throws(() => calcularRatio(receta), /dosis debe ser mayor que 0/);
+    }
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => calcularRatio(receta), /Añade una receta para preparar el café/);
+  });
+});
+
+
+/* --- calcularVertidos ---------------------------------------------------- */
+
+describe("calcularVertidos", () => {
+  it("resta el agua acumulada del paso anterior", () => {
+    assert.deepEqual(calcularVertidos(crearReceta()), [50, 100, 150]);
+  });
+
+  it("devuelve un solo vertido si hay un solo paso", () => {
+    const receta = crearReceta();
+    receta.pasos = [receta.pasos[0]];
+    assert.deepEqual(calcularVertidos(receta), [50]);
+  });
+
+  it("no modifica la receta", () => {
+    const receta = crearReceta();
+    const copia = structuredClone(receta);
+    calcularVertidos(receta);
+    assert.deepEqual(receta, copia);
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => calcularVertidos(receta), /Añade una receta para preparar el café/);
+  });
+});
+
+
+/* --- calcularTiempoTotal ------------------------------------------------- */
+
+describe("calcularTiempoTotal", () => {
+  it("devuelve el tiempo acumulado del último paso", () => {
+    assert.equal(calcularTiempoTotal(crearReceta()), 150);
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => calcularTiempoTotal(receta), /Añade una receta para preparar el café/);
+  });
+});
+
+
+/* --- escalarReceta ------------------------------------------------------- */
+
+describe("escalarReceta", () => {
+  it("duplica el agua y los tiempos al duplicar la dosis", () => {
+    const escalada = escalarReceta(crearReceta(), 36);
+
+    assert.equal(escalada.dosis, 36);
+    assert.deepEqual(escalada.pasos.map((p) => p.aguaHasta), [100, 300, 600]);
+    assert.deepEqual(escalada.pasos.map((p) => p.tiempoHasta), [60, 150, 300]);
+  });
+
+  it("devuelve una receta equivalente si la dosis no cambia", () => {
+    const receta = crearReceta();
+    assert.deepEqual(escalarReceta(receta, 18), receta);
+  });
+
+  it("redondea el agua y los tiempos a números enteros", () => {
+    const escalada = escalarReceta(crearReceta(), 20);
+
+    assert.deepEqual(escalada.pasos.map((p) => p.aguaHasta), [56, 167, 333]);
+    assert.deepEqual(escalada.pasos.map((p) => p.tiempoHasta), [33, 83, 167]);
+  });
+
+  it("mantiene los tiempos estrictamente crecientes con una dosis diminuta", () => {
+    const tiempos = escalarReceta(crearReceta(), 0.1).pasos.map((p) => p.tiempoHasta);
+
+    assert.deepEqual(tiempos, [1, 2, 3]);
+    for (let i = 1; i < tiempos.length; i++) {
+      assert.ok(tiempos[i] > tiempos[i - 1]);
+    }
+  });
+
+  it("conserva nombre, instrucción, temperatura y molienda", () => {
+    const escalada = escalarReceta(crearReceta(), 36);
+
+    assert.equal(escalada.temperatura, 88);
+    assert.equal(escalada.molienda, "media fina");
+    assert.equal(escalada.pasos[0].nombre, "Bloom");
+    assert.equal(escalada.pasos[0].instruccion, "Vierte generando turbulencia");
+  });
+
+  it("no modifica la receta original", () => {
+    const receta = crearReceta();
+    const copia = structuredClone(receta);
+    escalarReceta(receta, 36);
+    assert.deepEqual(receta, copia);
+  });
+
+  it("falla si la dosis nueva no es un número mayor que 0", () => {
+    for (const dosis of [0, -5, "18", NaN, Infinity, undefined]) {
+      assert.throws(() => escalarReceta(crearReceta(), dosis), /dosis nueva/);
+    }
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => escalarReceta(receta, 20), /Añade una receta para preparar el café/);
+  });
+
+  it("falla si la dosis de la receta no es mayor que 0", () => {
+    const receta = { ...crearReceta(), dosis: 0 };
+    assert.throws(() => escalarReceta(receta, 20), /dosis de la receta/);
+  });
+});
