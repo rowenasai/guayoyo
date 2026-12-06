@@ -20,7 +20,7 @@
 - [x] 3.1 Mostrar la receta en pantalla a partir de los datos
 - [x] 3.2 Campo "dosis de hoy" conectado al cálculo
 - [x] 3.3 Validar la dosis (vacía, 0, negativa)
-- [ ] 3.4 Función para formatear tiempo (`150` → `2:30`)
+- [x] 3.4 Función para formatear tiempo (`150` → `2:30`)
 
 > Hito: primera versión publicada, una calculadora de la receta.
 
