@@ -33,11 +33,26 @@ export class Cronometro {
     return Math.floor(this.transcurridoMs / 1000);
   }
 
-  /** Empieza a contar. Si ya está en marcha, no hace nada. */
+  /**
+   * Empieza a contar. Si estaba pausado, continúa desde donde se quedó.
+   * Si ya está en marcha, no hace nada.
+   */
   iniciar() {
     if (this.enMarcha) {
       return;
     }
     this.#inicioMs = this.#ahora();
+  }
+
+  /**
+   * Detiene el conteo y conserva el tiempo medido.
+   * Si no está en marcha, no hace nada.
+   */
+  pausar() {
+    if (!this.enMarcha) {
+      return;
+    }
+    this.#acumuladoMs = this.transcurridoMs;
+    this.#inicioMs = null;
   }
 }

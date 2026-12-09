@@ -13,6 +13,12 @@ import { validarDosis, DOSIS_MINIMA, DOSIS_MAXIMA } from "./validaciones.js";
 import { Cronometro } from "./cronometro.js";
 
 
+/* --- Constantes ------------------------------------------------------------ */
+
+const ETIQUETA_INICIAR = "Iniciar preparación";
+const ETIQUETA_REANUDAR = "Reanudar preparación";
+
+
 /* --- Elementos de la pantalla -------------------------------------------- */
 
 /**
@@ -32,6 +38,7 @@ const pantalla = {
   reloj: obtener("tiempo"),
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
+  botonPausar: obtener("boton-pausar"),
   dosis: obtener("receta-dosis"),
   errorDosis: obtener("error-dosis"),
   molienda: obtener("receta-molienda"),
@@ -47,6 +54,7 @@ const estado = {
   cafe: null,          // café elegido, con su receta original (no se modifica)
   recetaActiva: null,  // receta de hoy: la original o una escalada.
                        // Es null mientras la dosis no sea válida.
+  fase: "preparada",   // "preparada" | "enMarcha" | "pausada"
   idAnimacion: null,   // identificador del bucle del reloj; null si no hay bucle
 };
 
@@ -101,19 +109,36 @@ function mostrarErrorDosis(mensaje) {
 }
 
 /**
+ * Deduce el aspecto de los controles a partir de la fase actual.
+ * Es el único sitio que decide qué botones están activos.
+ */
+function actualizarControles() {
+  const { fase } = estado;
+
+  pantalla.botonIniciar.disabled = fase === "enMarcha" || estado.recetaActiva === null;
+  pantalla.botonIniciar.setAttribute(
+    "aria-label",
+    fase === "pausada" ? ETIQUETA_REANUDAR : ETIQUETA_INICIAR
+  );
+  pantalla.botonPausar.disabled = fase !== "enMarcha";
+  pantalla.dosis.disabled = fase !== "preparada";
+}
+
+/**
  * Muestra un café completo: título, dosis inicial y receta.
  * @param {object} cafe
  */
 function mostrarCafe(cafe) {
   estado.cafe = cafe;
   estado.recetaActiva = cafe.receta;
+  estado.fase = "preparada";
 
   pantalla.cafeNombre.textContent = cafe.nombre;
   pantalla.cafeProductor.textContent = cafe.productor ?? "";
   pantalla.dosis.value = cafe.receta.dosis;
   mostrarErrorDosis(null);
-  pantalla.botonIniciar.disabled = false;
   mostrarReceta(estado.recetaActiva);
+  actualizarControles();
 }
 
 
@@ -172,30 +197,45 @@ function alCambiarDosis() {
     estado.recetaActiva = null;
     pantalla.agua.textContent = "-";
     pantalla.tiempo.textContent = "-";
-    pantalla.botonIniciar.disabled = true;
-    return;
+  } else {
+    estado.recetaActiva = escalarReceta(estado.cafe.receta, dosis);
+    mostrarReceta(estado.recetaActiva);
   }
 
-  estado.recetaActiva = escalarReceta(estado.cafe.receta, dosis);
-  mostrarReceta(estado.recetaActiva);
-  pantalla.botonIniciar.disabled = false;
+  actualizarControles();
 }
 
 
 /* --- Interacción: preparación ---------------------------------------------- */
 
 /**
- * Arranca la preparación con la receta de hoy.
+ * Arranca la preparación con la receta de hoy, o la reanuda si estaba en pausa.
  */
 function alIniciar() {
-  if (estado.recetaActiva === null) {
+  if (estado.recetaActiva === null || estado.fase === "enMarcha") {
     return;
   }
 
   cronometro.iniciar();
+  estado.fase = "enMarcha";
   arrancarReloj();
-  pantalla.botonIniciar.disabled = true;
-  pantalla.dosis.disabled = true;   // la dosis no se cambia a mitad de preparación
+  actualizarControles();
+  pantalla.botonPausar.focus();   // el botón pulsado se desactiva: el foco pasa al otro
+}
+
+/**
+ * Pausa la preparación y deja el reloj mostrando el tiempo exacto.
+ */
+function alPausar() {
+  if (estado.fase !== "enMarcha") {
+    return;
+  }
+
+  cronometro.pausar();
+  estado.fase = "pausada";
+  actualizarReloj();
+  actualizarControles();
+  pantalla.botonIniciar.focus();
 }
 
 
@@ -208,8 +248,10 @@ function iniciar() {
 
   mostrarCafe(cafesEjemplo[0]);
   actualizarReloj();
+
   pantalla.dosis.addEventListener("input", alCambiarDosis);
   pantalla.botonIniciar.addEventListener("click", alIniciar);
+  pantalla.botonPausar.addEventListener("click", alPausar);
 }
 
 iniciar();

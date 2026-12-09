@@ -85,4 +85,74 @@ describe("Cronometro", () => {
 
     assert.equal(cronometro.transcurridoMs, 0);
   });
+
+  it("conserva el tiempo medido al pausar", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(10_000);
+    cronometro.pausar();
+    reloj.avanzar(5_000);
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 10_000);
+  });
+
+  it("continúa desde donde quedó, sin contar el tiempo en pausa", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(10_000);
+    cronometro.pausar();
+    reloj.avanzar(5_000);
+    cronometro.iniciar();
+    reloj.avanzar(3_000);
+
+    assert.equal(cronometro.enMarcha, true);
+    assert.equal(cronometro.transcurridoMs, 13_000);
+  });
+
+  it("acumula varias pausas", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(2_000);
+    cronometro.pausar();
+    reloj.avanzar(9_000);
+    cronometro.iniciar();
+    reloj.avanzar(3_000);
+    cronometro.pausar();
+    reloj.avanzar(7_000);
+    cronometro.iniciar();
+    reloj.avanzar(1_000);
+
+    assert.equal(cronometro.transcurridoMs, 6_000);
+  });
+
+  it("no hace nada si se pausa sin haber iniciado", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.pausar();
+    reloj.avanzar(4_000);
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 0);
+  });
+
+  it("no altera el tiempo si se pausa dos veces seguidas", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(6_000);
+    cronometro.pausar();
+    reloj.avanzar(2_000);
+    cronometro.pausar();
+
+    assert.equal(cronometro.transcurridoMs, 6_000);
+  });
 });
