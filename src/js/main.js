@@ -10,6 +10,7 @@ import {
 } from "./calculos.js";
 import { formatearGramos, formatearTiempo } from "./formato.js";
 import { validarDosis, DOSIS_MINIMA, DOSIS_MAXIMA } from "./validaciones.js";
+import { Cronometro } from "./cronometro.js";
 
 
 /* --- Elementos de la pantalla -------------------------------------------- */
@@ -46,6 +47,8 @@ const estado = {
   recetaActiva: null,  // receta de hoy: la original o una escalada.
                        // Es null mientras la dosis no sea válida.
 };
+
+const cronometro = new Cronometro();
 
 
 /* --- Utilidades ------------------------------------------------------------ */
@@ -139,6 +142,24 @@ function alCambiarDosis() {
 }
 
 
+/* --- Interacción: preparación ---------------------------------------------- */
+
+/**
+ * Arranca la preparación con la receta de hoy.
+ */
+function alIniciar() {
+  if (estado.recetaActiva === null) {
+    return;
+  }
+
+  cronometro.iniciar();
+  pantalla.botonIniciar.disabled = true;
+  pantalla.dosis.disabled = true;   // la dosis no se cambia a mitad de preparación
+
+  window.cronometro = cronometro;   // TEMPORAL: para probar desde la consola. Se quita en la 4.2
+}
+
+
 /* --- Arranque --------------------------------------------------------------- */
 
 function iniciar() {
@@ -148,6 +169,7 @@ function iniciar() {
 
   mostrarCafe(cafesEjemplo[0]);
   pantalla.dosis.addEventListener("input", alCambiarDosis);
+  pantalla.botonIniciar.addEventListener("click", alIniciar);
 }
 
 iniciar();

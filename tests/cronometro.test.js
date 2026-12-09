@@ -1,0 +1,88 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { Cronometro } from "../src/js/cronometro.js";
+
+
+/* --- Utilidades de los tests --------------------------------------------- */
+
+/**
+ * Reloj falso que se controla a mano, para no esperar tiempo real.
+ */
+function crearRelojFalso(inicioMs = 0) {
+  let ahora = inicioMs;
+  return {
+    ahora: () => ahora,
+    avanzar: (ms) => { ahora += ms; },
+    fijar: (ms) => { ahora = ms; },
+  };
+}
+
+
+/* --- Cronometro ---------------------------------------------------------- */
+
+describe("Cronometro", () => {
+  it("empieza parado y en cero", () => {
+    const cronometro = new Cronometro(crearRelojFalso().ahora);
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 0);
+    assert.equal(cronometro.transcurridoSegundos, 0);
+  });
+
+  it("mide el tiempo desde que se inicia", () => {
+    const reloj = crearRelojFalso(5000);
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(90_000);
+
+    assert.equal(cronometro.enMarcha, true);
+    assert.equal(cronometro.transcurridoMs, 90_000);
+    assert.equal(cronometro.transcurridoSegundos, 90);
+  });
+
+  it("no cuenta el tiempo anterior a iniciar", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    reloj.avanzar(10_000);
+    cronometro.iniciar();
+    reloj.avanzar(2_000);
+
+    assert.equal(cronometro.transcurridoMs, 2_000);
+  });
+
+  it("no se reinicia si se inicia dos veces", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(1_000);
+    cronometro.iniciar();
+    reloj.avanzar(500);
+
+    assert.equal(cronometro.transcurridoMs, 1_500);
+  });
+
+  it("redondea los segundos hacia abajo", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(999);
+    assert.equal(cronometro.transcurridoSegundos, 0);
+
+    reloj.avanzar(1);
+    assert.equal(cronometro.transcurridoSegundos, 1);
+  });
+
+  it("nunca devuelve un tiempo negativo si el reloj retrocede", () => {
+    const reloj = crearRelojFalso(10_000);
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.fijar(4_000);
+
+    assert.equal(cronometro.transcurridoMs, 0);
+  });
+});

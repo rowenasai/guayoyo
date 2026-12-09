@@ -27,7 +27,7 @@
 ## Fase 2: Temporizador
 
 ### Día 4: el reloj
-- [ ] 4.1 Reloj con `Date.now()`: iniciar y mostrar el tiempo
+- [x] 4.1 Reloj con `Date.now()`: iniciar y mostrar el tiempo
 - [ ] 4.2 Actualizar la pantalla sin desajustarse
 - [ ] 4.3 Pausar y reanudar
 - [ ] 4.4 Rueda SVG simple que se va llenando
