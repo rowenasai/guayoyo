@@ -14,6 +14,8 @@
 | Hosting estático | La app son archivos estáticos y se publica al subir cambios | Revisar las condiciones vigentes del plan gratuito |
 |Hosting en GitHub Pages | Gratuito y la web se actualiza con cada commit que suba | El dominio no es propio, pero no es importante para este proyecto |
 |La pantalla se actualiza con requestAnimationFrame y solo escribe cuando cambia el texto | Va sincronizando con el pintado y se pausa solo en segundo plano | Con la pestaña oculta el bucle se detiene, así que cualquier aviso que dependa de él no puede basarse en este bucle. |
+| Fase de la preparación guardada en estado.fase, y el aspecto de los controles se deduce en una sola función | Evita estados inconsistentes de los botones y añadir una fase nueva solo toca un sitio | Hay que acordarse de llamar a actualizarControles() tras cada cambio de fase
+
 ## Estructura prevista
 
 ```
