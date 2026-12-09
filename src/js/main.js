@@ -8,7 +8,7 @@ import {
   calcularTiempoTotal,
   escalarReceta,
 } from "./calculos.js";
-import { formatearGramos, formatearTiempo } from "./formato.js";
+import { formatearGramos, formatearReloj, formatearTiempo } from "./formato.js";
 import { validarDosis, DOSIS_MINIMA, DOSIS_MAXIMA } from "./validaciones.js";
 import { Cronometro } from "./cronometro.js";
 
@@ -29,6 +29,7 @@ function obtener(id) {
 const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
+  reloj: obtener("tiempo"),
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
   dosis: obtener("receta-dosis"),
@@ -46,6 +47,7 @@ const estado = {
   cafe: null,          // café elegido, con su receta original (no se modifica)
   recetaActiva: null,  // receta de hoy: la original o una escalada.
                        // Es null mientras la dosis no sea válida.
+  idAnimacion: null,   // identificador del bucle del reloj; null si no hay bucle
 };
 
 const cronometro = new Cronometro();
@@ -115,6 +117,44 @@ function mostrarCafe(cafe) {
 }
 
 
+/* --- Reloj ----------------------------------------------------------------- */
+
+/**
+ * Escribe el tiempo transcurrido en la rueda.
+ * Solo toca la pantalla si el texto ha cambiado (una vez por segundo,
+ * aunque el bucle corra 60 veces por segundo).
+ */
+function actualizarReloj() {
+  const texto = formatearReloj(cronometro.transcurridoSegundos);
+
+  if (pantalla.reloj.textContent !== texto) {
+    pantalla.reloj.textContent = texto;
+  }
+}
+
+/**
+ * Un fotograma del bucle: actualiza el reloj y, si el cronómetro sigue
+ * en marcha, pide el siguiente fotograma.
+ */
+function bucleReloj() {
+  actualizarReloj();
+
+  estado.idAnimacion = cronometro.enMarcha
+    ? requestAnimationFrame(bucleReloj)
+    : null;
+}
+
+/**
+ * Arranca el bucle del reloj. Si ya hay uno en marcha, no arranca otro.
+ */
+function arrancarReloj() {
+  if (estado.idAnimacion !== null) {
+    return;
+  }
+  estado.idAnimacion = requestAnimationFrame(bucleReloj);
+}
+
+
 /* --- Interacción: dosis de hoy -------------------------------------------- */
 
 /**
@@ -153,10 +193,9 @@ function alIniciar() {
   }
 
   cronometro.iniciar();
+  arrancarReloj();
   pantalla.botonIniciar.disabled = true;
   pantalla.dosis.disabled = true;   // la dosis no se cambia a mitad de preparación
-
-  window.cronometro = cronometro;   // TEMPORAL: para probar desde la consola. Se quita en la 4.2
 }
 
 
@@ -168,6 +207,7 @@ function iniciar() {
   pantalla.pasoMetaAgua.textContent = "";   // vacío hasta que empiece la preparación
 
   mostrarCafe(cafesEjemplo[0]);
+  actualizarReloj();
   pantalla.dosis.addEventListener("input", alCambiarDosis);
   pantalla.botonIniciar.addEventListener("click", alIniciar);
 }

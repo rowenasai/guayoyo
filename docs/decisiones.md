@@ -13,7 +13,7 @@
 | Screen Wake Lock API para mantener la pantalla encendida | Sin ella el móvil se apaga a mitad de la preparación | No funciona en todos los navegadores y se libera al cambiar de pestaña: hay que reactivarla y no depender de ella |
 | Hosting estático | La app son archivos estáticos y se publica al subir cambios | Revisar las condiciones vigentes del plan gratuito |
 |Hosting en GitHub Pages | Gratuito y la web se actualiza con cada commit que suba | El dominio no es propio, pero no es importante para este proyecto |
-
+|La pantalla se actualiza con requestAnimationFrame y solo escribe cuando cambia el texto | Va sincronizando con el pintado y se pausa solo en segundo plano | Con la pestaña oculta el bucle se detiene, así que cualquier aviso que dependa de él no puede basarse en este bucle. |
 ## Estructura prevista
 
 ```

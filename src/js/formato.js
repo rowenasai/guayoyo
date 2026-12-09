@@ -39,3 +39,13 @@ export function formatearTiempo(segundos) {
 
   return `${minutos}:${String(resto).padStart(2, "0")}`;
 }
+
+/**
+ * Formatea una cantidad de segundos como reloj, con minutos de dos cifras.
+ * @param {number} segundos - Número mayor o igual que 0.
+ * @returns {string} Ej.: 150 → "02:30"; 5 → "00:05".
+ */
+export function formatearReloj(segundos) {
+  const [minutos, resto] = formatearTiempo(segundos).split(":");
+  return `${minutos.padStart(2, "0")}:${resto}`;
+}

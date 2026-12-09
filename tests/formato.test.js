@@ -4,6 +4,7 @@ import {
   formatearNumero,
   formatearGramos,
   formatearTiempo,
+  formatearReloj,
 } from "../src/js/formato.js";
 
 
@@ -82,6 +83,38 @@ describe("formatearTiempo", () => {
   it("falla con valores que no son segundos válidos", () => {
     for (const valor of [-1, NaN, Infinity, "150", undefined, null]) {
       assert.throws(() => formatearTiempo(valor), /segundos/);
+    }
+  });
+});
+
+/* --- formatearReloj ------------------------------------------------------ */
+
+describe("formatearReloj", () => {
+  it("usa dos cifras para los minutos y para los segundos", () => {
+    const casos = [
+      [0, "00:00"],
+      [5, "00:05"],
+      [30, "00:30"],
+      [150, "02:30"],
+    ];
+
+    for (const [segundos, esperado] of casos) {
+      assert.equal(formatearReloj(segundos), esperado, `formatearReloj(${segundos})`);
+    }
+  });
+
+  it("deja que los minutos crezcan más allá de dos cifras", () => {
+    assert.equal(formatearReloj(3600), "60:00");
+    assert.equal(formatearReloj(6000), "100:00");
+  });
+
+  it("redondea igual que formatearTiempo", () => {
+    assert.equal(formatearReloj(59.6), "01:00");
+  });
+
+  it("falla con valores que no son segundos válidos", () => {
+    for (const valor of [-1, NaN, "150", undefined]) {
+      assert.throws(() => formatearReloj(valor), /segundos/);
     }
   });
 });
