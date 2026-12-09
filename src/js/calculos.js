@@ -114,3 +114,22 @@ export function escalarReceta(receta, dosisNueva) {
 
   return { ...receta, dosis: dosisNueva, pasos };
 }
+
+/**
+ * Devuelve qué fracción de la receta lleva transcurrida, entre 0 y 1.
+ * Si el tiempo transcurrido supera el total, devuelve 1.
+ * @param {number} transcurridoMs - Milisegundos transcurridos.
+ * @param {number} tiempoTotalSegundos - Duración de la receta, en segundos.
+ * @returns {number} Progreso entre 0 y 1.
+ */
+export function calcularProgreso(transcurridoMs, tiempoTotalSegundos) {
+  if (!Number.isFinite(transcurridoMs)) {
+    throw new Error("El tiempo transcurrido debe ser un número");
+  }
+  if (!(tiempoTotalSegundos > 0)) {
+    throw new Error("El tiempo total debe ser mayor que 0");
+  }
+
+  const progreso = transcurridoMs / (tiempoTotalSegundos * 1000);
+  return Math.min(1, Math.max(0, progreso));
+}

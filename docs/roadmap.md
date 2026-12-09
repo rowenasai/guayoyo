@@ -30,7 +30,7 @@
 - [x] 4.1 Reloj con `Date.now()`: iniciar y mostrar el tiempo
 - [x] 4.2 Actualizar la pantalla sin desajustarse
 - [x] 4.3 Pausar y reanudar
-- [ ] 4.4 Rueda SVG simple que se va llenando
+- [x] 4.4 Rueda SVG simple que se va llenando
 
 ### Día 5: los pasos
 - [ ] 5.1 Detectar en qué paso estamos

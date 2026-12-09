@@ -6,6 +6,7 @@ import {
   calcularVertidos,
   calcularTiempoTotal,
   escalarReceta,
+  calcularProgreso
 } from "../src/js/calculos.js";
 
 
@@ -181,5 +182,43 @@ describe("escalarReceta", () => {
   it("falla si la dosis de la receta no es mayor que 0", () => {
     const receta = { ...crearReceta(), dosis: 0 };
     assert.throws(() => escalarReceta(receta, 20), /dosis de la receta/);
+  });
+});
+
+/* --- calcularProgreso ---------------------------------------------------- */
+
+describe("calcularProgreso", () => {
+  it("devuelve 0 al empezar", () => {
+    assert.equal(calcularProgreso(0, 150), 0);
+  });
+
+  it("devuelve la fracción transcurrida del tiempo total", () => {
+    assert.equal(calcularProgreso(75_000, 150), 0.5);
+    assert.equal(calcularProgreso(37_500, 150), 0.25);
+    assert.equal(calcularProgreso(150_000, 150), 1);
+  });
+
+  it("avanza de forma continua dentro de un mismo segundo", () => {
+    assert.equal(calcularProgreso(1_500, 3), 0.5);
+  });
+
+  it("no pasa de 1 aunque el tiempo siga corriendo", () => {
+    assert.equal(calcularProgreso(200_000, 150), 1);
+  });
+
+  it("no baja de 0", () => {
+    assert.equal(calcularProgreso(-500, 150), 0);
+  });
+
+  it("falla si el tiempo total no es mayor que 0", () => {
+    for (const total of [0, -10, NaN, undefined]) {
+      assert.throws(() => calcularProgreso(1000, total), /tiempo total/);
+    }
+  });
+
+  it("falla si el tiempo transcurrido no es un número", () => {
+    for (const ms of [NaN, Infinity, "1000", undefined]) {
+      assert.throws(() => calcularProgreso(ms, 150), /tiempo transcurrido/);
+    }
   });
 });

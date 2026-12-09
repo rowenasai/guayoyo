@@ -5,6 +5,7 @@
 import { cafesEjemplo } from "./datos-ejemplo.js";
 import {
   calcularAguaTotal,
+  calcularProgreso,
   calcularTiempoTotal,
   escalarReceta,
 } from "./calculos.js";
@@ -36,6 +37,7 @@ const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
   reloj: obtener("tiempo"),
+  progreso: obtener("rueda-progreso"),
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
   botonPausar: obtener("boton-pausar"),
@@ -142,7 +144,7 @@ function mostrarCafe(cafe) {
 }
 
 
-/* --- Reloj ----------------------------------------------------------------- */
+/* --- Rueda: reloj y progreso ------------------------------------------------ */
 
 /**
  * Escribe el tiempo transcurrido en la rueda.
@@ -158,11 +160,35 @@ function actualizarReloj() {
 }
 
 /**
- * Un fotograma del bucle: actualiza el reloj y, si el cronómetro sigue
+ * Dibuja el anillo de progreso según el tiempo transcurrido.
+ * A diferencia del texto, cambia en cada fotograma para moverse sin saltos.
+ * El trazo mide 100 unidades (pathLength), así que desplazamiento = 100 - porcentaje.
+ */
+function actualizarProgreso() {
+  if (estado.recetaActiva === null) {
+    return;
+  }
+
+  const total = calcularTiempoTotal(estado.recetaActiva);
+  const progreso = calcularProgreso(cronometro.transcurridoMs, total);
+
+  pantalla.progreso.setAttribute("stroke-dashoffset", (100 - progreso * 100).toFixed(2));
+}
+
+/**
+ * Actualiza todo lo que se ve de la rueda.
+ */
+function actualizarRueda() {
+  actualizarReloj();
+  actualizarProgreso();
+}
+
+/**
+ * Un fotograma del bucle: actualiza la rueda y, si el cronómetro sigue
  * en marcha, pide el siguiente fotograma.
  */
 function bucleReloj() {
-  actualizarReloj();
+  actualizarRueda();
 
   estado.idAnimacion = cronometro.enMarcha
     ? requestAnimationFrame(bucleReloj)
@@ -224,7 +250,7 @@ function alIniciar() {
 }
 
 /**
- * Pausa la preparación y deja el reloj mostrando el tiempo exacto.
+ * Pausa la preparación y deja la rueda mostrando el tiempo exacto.
  */
 function alPausar() {
   if (estado.fase !== "enMarcha") {
@@ -233,7 +259,7 @@ function alPausar() {
 
   cronometro.pausar();
   estado.fase = "pausada";
-  actualizarReloj();
+  actualizarRueda();
   actualizarControles();
   pantalla.botonIniciar.focus();
 }
@@ -247,7 +273,7 @@ function iniciar() {
   pantalla.pasoMetaAgua.textContent = "";   // vacío hasta que empiece la preparación
 
   mostrarCafe(cafesEjemplo[0]);
-  actualizarReloj();
+  actualizarRueda();
 
   pantalla.dosis.addEventListener("input", alCambiarDosis);
   pantalla.botonIniciar.addEventListener("click", alIniciar);

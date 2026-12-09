@@ -41,7 +41,8 @@
   --color-acento: #6750a4;          /* foco y elementos editables */
   --color-hover: #f3edf7;           /* fondo al pasar sobre un botón */
   --color-error: #b3261e;
-
+  --color-progreso: #49454f;        /* arco que avanza en la rueda */
+ 
   /* Tipografía */
   --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --texto-s: 0.875rem;
@@ -195,6 +196,13 @@ button svg {
 
 .rueda__fondo {
   stroke: var(--color-anillo);
+}
+
+.rueda__progreso {
+  stroke: var(--color-progreso);
+  transform: rotate(-90deg);         /* el trazo empieza arriba, no a las 3 en punto */
+  transform-origin: 50% 50%;
+  transform-box: view-box;           /* gira en torno al centro del dibujo */
 }
 
 .rueda__texto {
