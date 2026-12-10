@@ -38,4 +38,5 @@ export const cafesEjemplo = [
       ],
     },
   },
-];
+]
+

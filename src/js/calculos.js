@@ -155,3 +155,57 @@ export function encontrarPasoActual(receta, transcurridoMs) {
 
   return indice === -1 ? null : indice;
 }
+
+/**
+ * Devuelve el arco que le corresponde a cada paso en el anillo de la rueda.
+ * El anillo mide 100 unidades y el tiempo se reparte a lo largo de él.
+ * A cada tramo se le quita la mitad del hueco por cada lado, de modo que
+ * entre dos tramos vecinos (y entre el último y el primero) queda un hueco.
+ * En los pasos muy cortos el hueco se limita al 40 % de su largo.
+ * @param {object} receta - Receta con pasos.
+ * @param {number} hueco - Hueco entre tramos, en unidades del anillo (0 a 100).
+ * @returns {{inicio: number, longitud: number}[]} Un tramo por paso.
+ */
+export function calcularTramos(receta, hueco) {
+  comprobarQueHayPasos(receta);
+
+  if (!Number.isFinite(hueco) || hueco < 0) {
+    throw new Error("El hueco debe ser un número mayor o igual que 0");
+  }
+
+  const total = calcularTiempoTotal(receta);
+  if (!(total > 0)) {
+    throw new Error("El tiempo total debe ser mayor que 0");
+  }
+
+  let tiempoAnterior = 0;
+
+  return receta.pasos.map((paso) => {
+    const duracion = paso.tiempoHasta - tiempoAnterior;
+    if (!(duracion > 0)) {
+      throw new Error("Los tiempos de la receta deben aumentar de un paso al siguiente");
+    }
+
+    const inicio = (tiempoAnterior * 100) / total;
+    const longitud = (duracion * 100) / total;
+    tiempoAnterior = paso.tiempoHasta;
+
+    const mitadHueco = Math.min(hueco, longitud * 0.4) / 2;
+    return { inicio: inicio + mitadHueco, longitud: longitud - 2 * mitadHueco };
+  });
+}
+
+/**
+ * Devuelve cuánto de un tramo está relleno, dado el punto del anillo
+ * por el que va el progreso.
+ * @param {{inicio: number, longitud: number}} tramo
+ * @param {number} posicion - Punto del anillo, entre 0 y 100.
+ * @returns {number} Largo relleno, entre 0 y la longitud del tramo.
+ */
+export function calcularRelleno(tramo, posicion) {
+  if (!Number.isFinite(posicion)) {
+    throw new Error("La posición debe ser un número");
+  }
+
+  return Math.min(tramo.longitud, Math.max(0, posicion - tramo.inicio));
+}

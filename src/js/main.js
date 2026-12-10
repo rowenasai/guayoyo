@@ -7,12 +7,14 @@ import {
   calcularAguaTotal,
   calcularProgreso,
   calcularTiempoTotal,
+  calcularTramos,
   encontrarPasoActual,
   escalarReceta,
 } from "./calculos.js";
 import { formatearGramos, formatearReloj, formatearTiempo } from "./formato.js";
 import { validarDosis, DOSIS_MINIMA, DOSIS_MAXIMA } from "./validaciones.js";
 import { Cronometro } from "./cronometro.js";
+import { Rueda } from "./rueda.js";
 
 
 /* --- Constantes ------------------------------------------------------------ */
@@ -20,6 +22,7 @@ import { Cronometro } from "./cronometro.js";
 const ETIQUETA_INICIAR = "Iniciar preparación";
 const ETIQUETA_REANUDAR = "Reanudar preparación";
 const TEXTO_FINAL = "Final";
+const HUECO_ENTRE_TRAMOS = 0.8;   // en unidades del anillo (el anillo mide 100)
 
 
 /* --- Elementos de la pantalla -------------------------------------------- */
@@ -38,10 +41,10 @@ function obtener(id) {
 const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
+  tramos: obtener("rueda-tramos"),
   pasoNombre: obtener("paso-nombre"),
   reloj: obtener("tiempo"),
   pasoInstruccion: obtener("paso-instruccion"),
-  progreso: obtener("rueda-progreso"),
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
   botonPausar: obtener("boton-pausar"),
@@ -67,6 +70,7 @@ const estado = {
 };
 
 const cronometro = new Cronometro();
+const rueda = new Rueda(pantalla.tramos);
 
 
 /* --- Utilidades ------------------------------------------------------------ */
@@ -163,6 +167,20 @@ function actualizarControles() {
 }
 
 /**
+ * Dibuja los tramos de la rueda a partir de la receta de hoy.
+ * Si no hay receta válida, vacía el anillo.
+ * Hay que llamarla cada vez que cambia estado.recetaActiva.
+ */
+function dibujarTramos() {
+  if (estado.recetaActiva === null) {
+    rueda.vaciar();
+    return;
+  }
+
+  rueda.dibujar(calcularTramos(estado.recetaActiva, HUECO_ENTRE_TRAMOS));
+}
+
+/**
  * Muestra un café completo: título, dosis inicial y receta.
  * @param {object} cafe
  */
@@ -177,6 +195,7 @@ function mostrarCafe(cafe) {
   pantalla.dosis.value = cafe.receta.dosis;
   mostrarErrorDosis(null);
   mostrarReceta(estado.recetaActiva);
+  dibujarTramos();
   mostrarPaso(estado.indicePaso);
   actualizarControles();
 }
@@ -198,9 +217,9 @@ function actualizarReloj() {
 }
 
 /**
- * Dibuja el anillo de progreso según el tiempo transcurrido.
+ * Rellena los tramos según el tiempo transcurrido.
  * A diferencia del texto, cambia en cada fotograma para moverse sin saltos.
- * El trazo mide 100 unidades (pathLength), así que desplazamiento = 100 - porcentaje.
+ * La posición va de 0 a 100 (el anillo entero).
  */
 function actualizarProgreso() {
   if (estado.recetaActiva === null) {
@@ -210,7 +229,7 @@ function actualizarProgreso() {
   const total = calcularTiempoTotal(estado.recetaActiva);
   const progreso = calcularProgreso(cronometro.transcurridoMs, total);
 
-  pantalla.progreso.setAttribute("stroke-dashoffset", (100 - progreso * 100).toFixed(2));
+  rueda.actualizar(progreso * 100);
 }
 
 /**
@@ -285,6 +304,7 @@ function alCambiarDosis() {
     mostrarReceta(estado.recetaActiva);
   }
 
+  dibujarTramos();
   actualizarControles();
 }
 

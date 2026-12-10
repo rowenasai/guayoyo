@@ -194,15 +194,20 @@ button svg {
   height: auto;
 }
 
-.rueda__fondo {
-  stroke: var(--color-anillo);
-}
-
-.rueda__progreso {
-  stroke: var(--color-progreso);
-  transform: rotate(-90deg);         /* el trazo empieza arriba, no a las 3 en punto */
+/* Los tramos los dibuja JavaScript (rueda.js). El grupo gira -90° para que
+   el primer tramo empiece arriba y no a las 3 en punto. */
+.rueda__tramos {
+  transform: rotate(-90deg);
   transform-origin: 50% 50%;
   transform-box: view-box;           /* gira en torno al centro del dibujo */
+}
+
+.rueda__tramo {
+  stroke: var(--color-anillo);       /* fondo de cada tramo */
+}
+
+.rueda__relleno {
+  stroke: var(--color-progreso);     /* parte ya recorrida de cada tramo */
 }
 
 .rueda__texto {

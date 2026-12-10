@@ -7,7 +7,9 @@ import {
   calcularTiempoTotal,
   escalarReceta,
   calcularProgreso,
-  encontrarPasoActual
+  encontrarPasoActual,
+  calcularTramos,
+  calcularRelleno
 } from "../src/js/calculos.js";
 
 
@@ -274,6 +276,140 @@ describe("encontrarPasoActual", () => {
   it("falla si el tiempo transcurrido no es válido", () => {
     for (const ms of [-1, NaN, Infinity, "1000", undefined]) {
       assert.throws(() => encontrarPasoActual(crearReceta(), ms), /tiempo transcurrido/);
+    }
+  });
+});
+
+/* --- calcularTramos ------------------------------------------------------ */
+
+describe("calcularTramos", () => {
+  it("reparte el anillo en proporción a la duración de cada paso", () => {
+    const tramos = calcularTramos(crearReceta(), 0);
+    const esperado = [
+      { inicio: 0, longitud: 20 },
+      { inicio: 20, longitud: 30 },
+      { inicio: 50, longitud: 50 },
+    ];
+
+    assert.equal(tramos.length, 3);
+    tramos.forEach((tramo, i) => {
+      casiIgual(tramo.inicio, esperado[i].inicio);
+      casiIgual(tramo.longitud, esperado[i].longitud);
+    });
+  });
+
+  it("deja un hueco entre tramos, también entre el último y el primero", () => {
+    const tramos = calcularTramos(crearReceta(), 2);
+    const esperado = [
+      { inicio: 1, longitud: 18 },
+      { inicio: 21, longitud: 28 },
+      { inicio: 51, longitud: 48 },
+    ];
+
+    tramos.forEach((tramo, i) => {
+      casiIgual(tramo.inicio, esperado[i].inicio);
+      casiIgual(tramo.longitud, esperado[i].longitud);
+    });
+
+    for (let i = 1; i < tramos.length; i++) {
+      const finAnterior = tramos[i - 1].inicio + tramos[i - 1].longitud;
+      casiIgual(tramos[i].inicio - finAnterior, 2);
+    }
+
+    const ultimo = tramos[tramos.length - 1];
+    casiIgual(100 - (ultimo.inicio + ultimo.longitud) + tramos[0].inicio, 2);
+  });
+
+  it("reduce el hueco en los tramos muy cortos para que no desaparezcan", () => {
+    const receta = crearReceta();
+    receta.pasos = [
+      { ...receta.pasos[0], tiempoHasta: 1 },
+      { ...receta.pasos[1], tiempoHasta: 100 },
+    ];
+
+    const [corto, largo] = calcularTramos(receta, 2);
+
+    casiIgual(corto.inicio, 0.2);
+    casiIgual(corto.longitud, 0.6);
+    casiIgual(largo.inicio, 2);
+    casiIgual(largo.longitud, 97);
+  });
+
+  it("funciona con un solo paso", () => {
+    const receta = crearReceta();
+    receta.pasos = [receta.pasos[0]];
+
+    const [tramo] = calcularTramos(receta, 0.8);
+
+    casiIgual(tramo.inicio, 0.4);
+    casiIgual(tramo.longitud, 99.2);
+  });
+
+  it("nunca solapa los tramos ni se sale del anillo", () => {
+    const recetas = [
+      crearReceta(),
+      escalarReceta(crearReceta(), 0.1),
+      escalarReceta(crearReceta(), 36),
+    ];
+
+    for (const receta of recetas) {
+      let finAnterior = 0;
+
+      for (const tramo of calcularTramos(receta, 0.8)) {
+        assert.ok(tramo.longitud > 0);
+        assert.ok(tramo.inicio >= finAnterior);
+        finAnterior = tramo.inicio + tramo.longitud;
+      }
+
+      assert.ok(finAnterior <= 100);
+    }
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => calcularTramos(receta, 0.8), /no tiene pasos/);
+  });
+
+  it("falla si los tiempos no aumentan de un paso al siguiente", () => {
+    const repetido = crearReceta();
+    repetido.pasos[1].tiempoHasta = 30;
+    assert.throws(() => calcularTramos(repetido, 0.8), /aumentar/);
+
+    const sinDuracion = crearReceta();
+    sinDuracion.pasos = [{ ...sinDuracion.pasos[0], tiempoHasta: 0 }];
+    assert.throws(() => calcularTramos(sinDuracion, 0.8), /tiempo total/);
+  });
+
+  it("falla si el hueco no es válido", () => {
+    for (const hueco of [-1, NaN, "1", undefined]) {
+      assert.throws(() => calcularTramos(crearReceta(), hueco), /hueco/);
+    }
+  });
+});
+
+
+/* --- calcularRelleno ----------------------------------------------------- */
+
+describe("calcularRelleno", () => {
+  const tramo = { inicio: 20, longitud: 30 };
+
+  it("devuelve 0 mientras el progreso no ha llegado al tramo", () => {
+    assert.equal(calcularRelleno(tramo, 10), 0);
+    assert.equal(calcularRelleno(tramo, 20), 0);
+  });
+
+  it("devuelve lo avanzado dentro del tramo", () => {
+    assert.equal(calcularRelleno(tramo, 35), 15);
+  });
+
+  it("no pasa de la longitud del tramo", () => {
+    assert.equal(calcularRelleno(tramo, 50), 30);
+    assert.equal(calcularRelleno(tramo, 80), 30);
+  });
+
+  it("falla si la posición no es un número", () => {
+    for (const posicion of [NaN, Infinity, "35", undefined]) {
+      assert.throws(() => calcularRelleno(tramo, posicion), /posición/);
     }
   });
 });
