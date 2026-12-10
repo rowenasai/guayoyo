@@ -55,4 +55,10 @@ export class Cronometro {
     this.#acumuladoMs = this.transcurridoMs;
     this.#inicioMs = null;
   }
+
+    /** Detiene el cronómetro y lo vuelve a poner a cero. */
+  reiniciar() {
+    this.#acumuladoMs = 0;
+    this.#inicioMs = null;
+  }
 }

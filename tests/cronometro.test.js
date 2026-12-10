@@ -155,4 +155,54 @@ describe("Cronometro", () => {
 
     assert.equal(cronometro.transcurridoMs, 6_000);
   });
+
+    it("vuelve a cero al reiniciar en marcha", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(8_000);
+    cronometro.reiniciar();
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 0);
+  });
+
+  it("vuelve a cero al reiniciar en pausa", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(8_000);
+    cronometro.pausar();
+    cronometro.reiniciar();
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 0);
+  });
+
+  it("empieza a contar desde cero tras reiniciar", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.iniciar();
+    reloj.avanzar(8_000);
+    cronometro.reiniciar();
+    reloj.avanzar(3_000);
+    cronometro.iniciar();
+    reloj.avanzar(2_000);
+
+    assert.equal(cronometro.transcurridoMs, 2_000);
+  });
+
+  it("no hace nada al reiniciar un cronómetro nuevo", () => {
+    const reloj = crearRelojFalso();
+    const cronometro = new Cronometro(reloj.ahora);
+
+    cronometro.reiniciar();
+    reloj.avanzar(4_000);
+
+    assert.equal(cronometro.enMarcha, false);
+    assert.equal(cronometro.transcurridoMs, 0);
+  });
 });

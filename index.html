@@ -34,7 +34,7 @@
                 <span id="cafe-productor" class="titulo__linea">Mukurweini</span>
             </h1>
 
-            <div class="rueda">
+            <div id="rueda" class="rueda">
                 <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
                     <g id="rueda-tramos" class="rueda__tramos"></g>
                 </svg>
@@ -54,6 +54,10 @@
                         <path d="M8,19V5l11,7L8,19Zm2-7Zm0,3.35L15.25,12L10,8.65v6.7Z"/>
                     </svg>
                 </button>
+            
+            <div class="acciones">
+                <button type="button" id="boton-terminar" class="boton-texto" disabled>Terminar</button>
+            </div>
 
                 <button aria-label="Pausar preparación" id="boton-pausar" type="button" disabled>
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -96,6 +100,17 @@
         </section>
     
     </main>
+
+    <dialog id="dialogo-terminar" aria-labelledby="dialogo-terminar-titulo">
+        <form method="dialog">
+            <h2 id="dialogo-terminar-titulo" class="dialogo__titulo">¿Terminar la preparación?</h2>
+            <p>La receta aún no ha acabado. Si terminas ahora, se pierde el tiempo transcurrido.</p>
+            <div class="dialogo__acciones">
+                <button type="submit" value="terminar" class="boton-texto">Terminar</button>
+                <button type="submit" value="seguir" class="boton-texto boton-texto--principal" autofocus>Seguir preparando</button>
+            </div>
+        </form>
+    </dialog>
 
     <script type="module" src="src/js/main.js"></script>
 

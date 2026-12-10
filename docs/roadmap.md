@@ -36,7 +36,7 @@
 - [x] 5.1 Detectar en qué paso estamos
 - [x] 5.2 Mostrar paso actual, instrucción, meta de agua y siguiente paso
 - [x] 5.3 Dividir la rueda en tramos proporcionales
-- [ ] 5.4 Estado "Final": el reloj sigue y botón "Terminar"
+- [x] 5.4 Estado "Final": el reloj sigue y botón "Terminar"
 
 > Hito: temporizador completo con la receta real.
 

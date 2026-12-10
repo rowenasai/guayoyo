@@ -1,7 +1,7 @@
 /* ==========================================================================
    Conecta los datos y los cálculos con la pantalla
    ========================================================================== */
-
+   
 import { cafesEjemplo } from "./datos-ejemplo.js";
 import {
   calcularAguaTotal,
@@ -41,6 +41,7 @@ function obtener(id) {
 const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
+  rueda: obtener("rueda"),
   tramos: obtener("rueda-tramos"),
   pasoNombre: obtener("paso-nombre"),
   reloj: obtener("tiempo"),
@@ -48,6 +49,8 @@ const pantalla = {
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
   botonPausar: obtener("boton-pausar"),
+  botonTerminar: obtener("boton-terminar"),
+  dialogoTerminar: obtener("dialogo-terminar"),
   dosis: obtener("receta-dosis"),
   errorDosis: obtener("error-dosis"),
   molienda: obtener("receta-molienda"),
@@ -65,7 +68,8 @@ const estado = {
                        // Es null mientras la dosis no sea válida.
   fase: "preparada",   // "preparada" | "enMarcha" | "pausada"
   indicePaso: undefined, // paso actual: undefined = aún sin calcular,
-                         // número = índice del paso, null = receta terminada
+                         // número = índice del paso,
+                         // null = la receta ha acabado (el reloj sigue)
   idAnimacion: null,   // identificador del bucle del reloj; null si no hay bucle
 };
 
@@ -126,9 +130,11 @@ function mostrarErrorDosis(mensaje) {
  * El orden importa: el lector de pantalla anuncia primero la instrucción
  * y después la meta de agua.
  * @param {number|null|undefined} indice - Índice del paso; null si la receta
- *   ha terminado; undefined si aún no ha empezado.
+ *   ha acabado; undefined si aún no ha empezado.
  */
 function mostrarPaso(indice) {
+  pantalla.rueda.classList.toggle("rueda--terminada", indice === null);
+
   if (indice === undefined) {
     pantalla.pasoNombre.textContent = "";
     pantalla.pasoInstruccion.textContent = "";
@@ -137,9 +143,9 @@ function mostrarPaso(indice) {
   }
 
   if (indice === null) {
-    // La 5.4 completa este estado (botón Terminar y fase "terminada").
-    pantalla.pasoNombre.textContent = TEXTO_FINAL;
-    pantalla.pasoInstruccion.textContent = "";
+    // "Final" va en la zona de la instrucción, que es aria-live y se anuncia.
+    pantalla.pasoNombre.textContent = "";
+    pantalla.pasoInstruccion.textContent = TEXTO_FINAL;
     pantalla.pasoMetaAgua.textContent = "";
     return;
   }
@@ -151,7 +157,7 @@ function mostrarPaso(indice) {
 }
 
 /**
- * Deduce el aspecto de los controles a partir de la fase actual.
+ * Deduce el aspecto de los controles a partir de la fase y del paso actual.
  * Es el único sitio que decide qué botones están activos.
  */
 function actualizarControles() {
@@ -163,6 +169,8 @@ function actualizarControles() {
     fase === "pausada" ? ETIQUETA_REANUDAR : ETIQUETA_INICIAR
   );
   pantalla.botonPausar.disabled = fase !== "enMarcha";
+  pantalla.botonTerminar.disabled = fase === "preparada";
+  pantalla.botonTerminar.classList.toggle("boton-texto--principal", estado.indicePaso === null);
   pantalla.dosis.disabled = fase !== "preparada";
 }
 
@@ -234,7 +242,7 @@ function actualizarProgreso() {
 
 /**
  * Detecta en qué paso va la preparación y actualiza la pantalla solo
- * cuando cambia de paso.
+ * cuando cambia de paso (o cuando la receta acaba).
  */
 function actualizarPaso() {
   if (estado.fase === "preparada" || estado.recetaActiva === null) {
@@ -248,6 +256,7 @@ function actualizarPaso() {
 
   estado.indicePaso = indice;
   mostrarPaso(indice);
+  actualizarControles();   // al acabar la receta, Terminar pasa a ser el botón principal
 }
 
 /**
@@ -341,6 +350,54 @@ function alPausar() {
   pantalla.botonIniciar.focus();
 }
 
+/**
+ * Da por concluida la preparación y deja la pantalla lista para otra.
+ * El día 6, en lugar de quedarse aquí, navegará a la pantalla de inicio.
+ */
+function terminar() {
+  if (estado.idAnimacion !== null) {
+    cancelAnimationFrame(estado.idAnimacion);
+    estado.idAnimacion = null;
+  }
+
+  cronometro.reiniciar();
+  estado.fase = "preparada";
+  estado.indicePaso = undefined;
+
+  mostrarPaso(estado.indicePaso);
+  actualizarRueda();        // reloj a 00:00 y anillo vacío
+  actualizarControles();
+  pantalla.botonIniciar.focus();   // el botón Terminar se ha desactivado
+}
+
+/**
+ * Responde al botón Terminar. Si la receta ya acabó, termina directamente;
+ * si no, pide confirmación (el reloj sigue contando mientras tanto).
+ */
+function alTerminar() {
+  if (estado.fase === "preparada") {
+    return;
+  }
+
+  if (estado.indicePaso === null) {
+    terminar();
+    return;
+  }
+
+  pantalla.dialogoTerminar.returnValue = "";   // si no, conservaría la elección anterior
+  pantalla.dialogoTerminar.showModal();
+}
+
+/**
+ * Se ejecuta al cerrarse el diálogo (por un botón o con Esc).
+ * Solo termina si se eligió "Terminar".
+ */
+function alCerrarDialogo() {
+  if (pantalla.dialogoTerminar.returnValue === "terminar") {
+    terminar();
+  }
+}
+
 
 /* --- Arranque --------------------------------------------------------------- */
 
@@ -354,6 +411,8 @@ function iniciar() {
   pantalla.dosis.addEventListener("input", alCambiarDosis);
   pantalla.botonIniciar.addEventListener("click", alIniciar);
   pantalla.botonPausar.addEventListener("click", alPausar);
+  pantalla.botonTerminar.addEventListener("click", alTerminar);
+  pantalla.dialogoTerminar.addEventListener("close", alCerrarDialogo);
 }
 
 iniciar();
