@@ -33,8 +33,8 @@
 - [x] 4.4 Rueda SVG simple que se va llenando
 
 ### Día 5: los pasos
-- [ ] 5.1 Detectar en qué paso estamos
-- [ ] 5.2 Mostrar paso actual, instrucción, meta de agua y siguiente paso
+- [x] 5.1 Detectar en qué paso estamos
+- [x] 5.2 Mostrar paso actual, instrucción, meta de agua y siguiente paso
 - [ ] 5.3 Dividir la rueda en tramos proporcionales
 - [ ] 5.4 Estado "Final": el reloj sigue y botón "Terminar"
 

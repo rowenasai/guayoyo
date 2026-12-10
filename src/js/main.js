@@ -1,7 +1,7 @@
 /* ==========================================================================
    Conecta los datos y los cálculos con la pantalla
    ========================================================================== */
-   
+
 import { cafesEjemplo } from "./datos-ejemplo.js";
 import {
   calcularAguaTotal,
@@ -19,6 +19,7 @@ import { Cronometro } from "./cronometro.js";
 
 const ETIQUETA_INICIAR = "Iniciar preparación";
 const ETIQUETA_REANUDAR = "Reanudar preparación";
+const TEXTO_FINAL = "Final";
 
 
 /* --- Elementos de la pantalla -------------------------------------------- */
@@ -37,7 +38,9 @@ function obtener(id) {
 const pantalla = {
   cafeNombre: obtener("cafe-nombre"),
   cafeProductor: obtener("cafe-productor"),
+  pasoNombre: obtener("paso-nombre"),
   reloj: obtener("tiempo"),
+  pasoInstruccion: obtener("paso-instruccion"),
   progreso: obtener("rueda-progreso"),
   pasoMetaAgua: obtener("paso-meta-agua"),
   botonIniciar: obtener("boton-iniciar"),
@@ -114,6 +117,36 @@ function mostrarErrorDosis(mensaje) {
 }
 
 /**
+ * Muestra en la rueda el nombre, la instrucción y la meta de agua de un paso.
+ * Es el único sitio que escribe estos tres textos.
+ * El orden importa: el lector de pantalla anuncia primero la instrucción
+ * y después la meta de agua.
+ * @param {number|null|undefined} indice - Índice del paso; null si la receta
+ *   ha terminado; undefined si aún no ha empezado.
+ */
+function mostrarPaso(indice) {
+  if (indice === undefined) {
+    pantalla.pasoNombre.textContent = "";
+    pantalla.pasoInstruccion.textContent = "";
+    pantalla.pasoMetaAgua.textContent = "";
+    return;
+  }
+
+  if (indice === null) {
+    // La 5.4 completa este estado (botón Terminar y fase "terminada").
+    pantalla.pasoNombre.textContent = TEXTO_FINAL;
+    pantalla.pasoInstruccion.textContent = "";
+    pantalla.pasoMetaAgua.textContent = "";
+    return;
+  }
+
+  const paso = estado.recetaActiva.pasos[indice];
+  pantalla.pasoNombre.textContent = paso.nombre;
+  pantalla.pasoInstruccion.textContent = paso.instruccion;
+  pantalla.pasoMetaAgua.textContent = `Hasta ${formatearGramos(paso.aguaHasta)}`;
+}
+
+/**
  * Deduce el aspecto de los controles a partir de la fase actual.
  * Es el único sitio que decide qué botones están activos.
  */
@@ -144,6 +177,7 @@ function mostrarCafe(cafe) {
   pantalla.dosis.value = cafe.receta.dosis;
   mostrarErrorDosis(null);
   mostrarReceta(estado.recetaActiva);
+  mostrarPaso(estado.indicePaso);
   actualizarControles();
 }
 
@@ -180,8 +214,8 @@ function actualizarProgreso() {
 }
 
 /**
- * Detecta en qué paso va la preparación y actúa solo cuando cambia.
- * TEMPORAL: de momento escribe en la consola; en la 5.2 lo mostrará en pantalla.
+ * Detecta en qué paso va la preparación y actualiza la pantalla solo
+ * cuando cambia de paso.
  */
 function actualizarPaso() {
   if (estado.fase === "preparada" || estado.recetaActiva === null) {
@@ -194,8 +228,7 @@ function actualizarPaso() {
   }
 
   estado.indicePaso = indice;
-  const nombre = indice === null ? "FINAL" : estado.recetaActiva.pasos[indice].nombre;
-  console.log(`TEMPORAL · paso actual: ${nombre}`);
+  mostrarPaso(indice);
 }
 
 /**
@@ -294,7 +327,6 @@ function alPausar() {
 function iniciar() {
   pantalla.dosis.min = DOSIS_MINIMA;   // los límites salen de validaciones.js
   pantalla.dosis.max = DOSIS_MAXIMA;
-  pantalla.pasoMetaAgua.textContent = "";   // vacío hasta que empiece la preparación
 
   mostrarCafe(cafesEjemplo[0]);
   actualizarRueda();
