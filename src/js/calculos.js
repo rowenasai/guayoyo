@@ -12,7 +12,7 @@
  */
 function comprobarQueHayPasos(receta) {
   if (receta.pasos.length === 0) {
-    throw new Error("Añade una receta para preparar el café");
+    throw new Error("La receta no tiene pasos");
   }
 }
 
@@ -143,9 +143,7 @@ export function calcularProgreso(transcurridoMs, tiempoTotalSegundos) {
  * @returns {number|null} Índice del paso actual, o null si la receta ha terminado.
  */
 export function encontrarPasoActual(receta, transcurridoMs) {
-  if (receta.pasos.length === 0) {
-    throw new Error("La receta no tiene pasos");
-  }
+  comprobarQueHayPasos(receta);
 
   if (!Number.isFinite(transcurridoMs) || transcurridoMs < 0) {
     throw new Error("El tiempo transcurrido debe ser un número mayor o igual que 0");

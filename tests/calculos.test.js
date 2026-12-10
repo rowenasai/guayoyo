@@ -49,7 +49,7 @@ describe("calcularAguaTotal", () => {
 
   it("falla si la receta no tiene pasos", () => {
     const receta = { ...crearReceta(), pasos: [] };
-    assert.throws(() => calcularAguaTotal(receta), /Añade una receta para preparar el café/);
+    assert.throws(() => calcularAguaTotal(receta), /no tiene pasos/);
   });
 });
 
@@ -75,7 +75,7 @@ describe("calcularRatio", () => {
 
   it("falla si la receta no tiene pasos", () => {
     const receta = { ...crearReceta(), pasos: [] };
-    assert.throws(() => calcularRatio(receta), /Añade una receta para preparar el café/);
+    assert.throws(() => calcularRatio(receta), /no tiene pasos/);
   });
 });
 
@@ -102,7 +102,7 @@ describe("calcularVertidos", () => {
 
   it("falla si la receta no tiene pasos", () => {
     const receta = { ...crearReceta(), pasos: [] };
-    assert.throws(() => calcularVertidos(receta), /Añade una receta para preparar el café/);
+    assert.throws(() => calcularVertidos(receta), /no tiene pasos/);
   });
 });
 
@@ -116,7 +116,7 @@ describe("calcularTiempoTotal", () => {
 
   it("falla si la receta no tiene pasos", () => {
     const receta = { ...crearReceta(), pasos: [] };
-    assert.throws(() => calcularTiempoTotal(receta), /Añade una receta para preparar el café/);
+    assert.throws(() => calcularTiempoTotal(receta), /no tiene pasos/);
   });
 });
 
@@ -177,7 +177,7 @@ describe("escalarReceta", () => {
 
   it("falla si la receta no tiene pasos", () => {
     const receta = { ...crearReceta(), pasos: [] };
-    assert.throws(() => escalarReceta(receta, 20), /Añade una receta para preparar el café/);
+    assert.throws(() => escalarReceta(receta, 20), /no tiene pasos/);
   });
 
   it("falla si la dosis de la receta no es mayor que 0", () => {
