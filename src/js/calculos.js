@@ -133,3 +133,27 @@ export function calcularProgreso(transcurridoMs, tiempoTotalSegundos) {
   const progreso = transcurridoMs / (tiempoTotalSegundos * 1000);
   return Math.min(1, Math.max(0, progreso));
 }
+
+/**
+ * Devuelve el índice del paso en el que se encuentra la preparación.
+ * Un paso termina en su tiempoHasta: en ese instante exacto empieza el siguiente.
+ * Requiere que tiempoHasta aumente de un paso al siguiente.
+ * @param {object} receta - Receta con pasos.
+ * @param {number} transcurridoMs - Milisegundos transcurridos.
+ * @returns {number|null} Índice del paso actual, o null si la receta ha terminado.
+ */
+export function encontrarPasoActual(receta, transcurridoMs) {
+  if (receta.pasos.length === 0) {
+    throw new Error("La receta no tiene pasos");
+  }
+
+  if (!Number.isFinite(transcurridoMs) || transcurridoMs < 0) {
+    throw new Error("El tiempo transcurrido debe ser un número mayor o igual que 0");
+  }
+
+  const indice = receta.pasos.findIndex(
+    (paso) => transcurridoMs < paso.tiempoHasta * 1000
+  );
+
+  return indice === -1 ? null : indice;
+}

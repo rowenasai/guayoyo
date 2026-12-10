@@ -1,12 +1,13 @@
 /* ==========================================================================
    Conecta los datos y los cálculos con la pantalla
    ========================================================================== */
-
+   
 import { cafesEjemplo } from "./datos-ejemplo.js";
 import {
   calcularAguaTotal,
   calcularProgreso,
   calcularTiempoTotal,
+  encontrarPasoActual,
   escalarReceta,
 } from "./calculos.js";
 import { formatearGramos, formatearReloj, formatearTiempo } from "./formato.js";
@@ -57,6 +58,8 @@ const estado = {
   recetaActiva: null,  // receta de hoy: la original o una escalada.
                        // Es null mientras la dosis no sea válida.
   fase: "preparada",   // "preparada" | "enMarcha" | "pausada"
+  indicePaso: undefined, // paso actual: undefined = aún sin calcular,
+                         // número = índice del paso, null = receta terminada
   idAnimacion: null,   // identificador del bucle del reloj; null si no hay bucle
 };
 
@@ -134,6 +137,7 @@ function mostrarCafe(cafe) {
   estado.cafe = cafe;
   estado.recetaActiva = cafe.receta;
   estado.fase = "preparada";
+  estado.indicePaso = undefined;
 
   pantalla.cafeNombre.textContent = cafe.nombre;
   pantalla.cafeProductor.textContent = cafe.productor ?? "";
@@ -144,7 +148,7 @@ function mostrarCafe(cafe) {
 }
 
 
-/* --- Rueda: reloj y progreso ------------------------------------------------ */
+/* --- Rueda: reloj, progreso y paso ------------------------------------------ */
 
 /**
  * Escribe el tiempo transcurrido en la rueda.
@@ -176,11 +180,31 @@ function actualizarProgreso() {
 }
 
 /**
+ * Detecta en qué paso va la preparación y actúa solo cuando cambia.
+ * TEMPORAL: de momento escribe en la consola; en la 5.2 lo mostrará en pantalla.
+ */
+function actualizarPaso() {
+  if (estado.fase === "preparada" || estado.recetaActiva === null) {
+    return;
+  }
+
+  const indice = encontrarPasoActual(estado.recetaActiva, cronometro.transcurridoMs);
+  if (indice === estado.indicePaso) {
+    return;   // sigue en el mismo paso: no hay nada que hacer
+  }
+
+  estado.indicePaso = indice;
+  const nombre = indice === null ? "FINAL" : estado.recetaActiva.pasos[indice].nombre;
+  console.log(`TEMPORAL · paso actual: ${nombre}`);
+}
+
+/**
  * Actualiza todo lo que se ve de la rueda.
  */
 function actualizarRueda() {
   actualizarReloj();
   actualizarProgreso();
+  actualizarPaso();
 }
 
 /**

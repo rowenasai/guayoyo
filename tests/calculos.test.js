@@ -6,7 +6,8 @@ import {
   calcularVertidos,
   calcularTiempoTotal,
   escalarReceta,
-  calcularProgreso
+  calcularProgreso,
+  encontrarPasoActual
 } from "../src/js/calculos.js";
 
 
@@ -219,6 +220,60 @@ describe("calcularProgreso", () => {
   it("falla si el tiempo transcurrido no es un número", () => {
     for (const ms of [NaN, Infinity, "1000", undefined]) {
       assert.throws(() => calcularProgreso(ms, 150), /tiempo transcurrido/);
+    }
+  });
+});
+
+/* --- encontrarPasoActual ------------------------------------------------- */
+
+describe("encontrarPasoActual", () => {
+  it("devuelve el primer paso al empezar", () => {
+    assert.equal(encontrarPasoActual(crearReceta(), 0), 0);
+  });
+
+  it("cambia de paso exactamente cuando termina el anterior", () => {
+    const casos = [
+      [29_999, 0],
+      [30_000, 1],
+      [74_999, 1],
+      [75_000, 2],
+      [149_999, 2],
+    ];
+
+    for (const [ms, esperado] of casos) {
+      assert.equal(encontrarPasoActual(crearReceta(), ms), esperado, `${ms} ms`);
+    }
+  });
+
+  it("devuelve null cuando la receta ha terminado, y después", () => {
+    assert.equal(encontrarPasoActual(crearReceta(), 150_000), null);
+    assert.equal(encontrarPasoActual(crearReceta(), 500_000), null);
+  });
+
+  it("funciona con un solo paso", () => {
+    const receta = crearReceta();
+    receta.pasos = [receta.pasos[0]];
+
+    assert.equal(encontrarPasoActual(receta, 10_000), 0);
+    assert.equal(encontrarPasoActual(receta, 30_000), null);
+  });
+
+  it("funciona con una receta escalada", () => {
+    const escalada = escalarReceta(crearReceta(), 36);   // tiempos: 60, 150, 300
+
+    assert.equal(encontrarPasoActual(escalada, 59_999), 0);
+    assert.equal(encontrarPasoActual(escalada, 60_000), 1);
+    assert.equal(encontrarPasoActual(escalada, 300_000), null);
+  });
+
+  it("falla si la receta no tiene pasos", () => {
+    const receta = { ...crearReceta(), pasos: [] };
+    assert.throws(() => encontrarPasoActual(receta, 0), /no tiene pasos/);
+  });
+
+  it("falla si el tiempo transcurrido no es válido", () => {
+    for (const ms of [-1, NaN, Infinity, "1000", undefined]) {
+      assert.throws(() => encontrarPasoActual(crearReceta(), ms), /tiempo transcurrido/);
     }
   });
 });
